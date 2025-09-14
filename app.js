@@ -30,6 +30,7 @@ function initApp() {
     renderTasks();
     updateRemainingCount();
     setupEventListeners();
+    setupTouchSupport(); // 添加触摸支持
 }
 
 // 从 localStorage 加载任务
@@ -43,6 +44,29 @@ function loadTasksFromLocalStorage() {
 // 保存任务到 localStorage
 function saveTasksToLocalStorage() {
     localStorage.setItem('tasks', JSON.stringify(tasks));
+}
+
+// 设置触摸支持
+function setupTouchSupport() {
+    // 防止iOS上的橡皮筋效果和滚动问题
+    document.addEventListener('touchmove', function(e) {
+        // 允许默认的触摸移动行为
+    }, { passive: true });
+    
+    // 为任务列表添加触摸滑动支持
+    const tasksContainer = document.querySelector('.tasks-container');
+    if (tasksContainer) {
+        tasksContainer.style.overflowY = 'auto';
+        tasksContainer.style.webkitOverflowScrolling = 'touch';
+    }
+    
+    // 为模态框添加触摸滑动支持
+    if (taskDetailModal) {
+        // 防止模态框内的滚动影响背景
+        taskDetailModal.addEventListener('touchmove', function(e) {
+            e.stopPropagation();
+        }, { passive: true });
+    }
 }
 
 // 设置事件监听器
