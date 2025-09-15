@@ -7,6 +7,44 @@
     transition: all 0.3s ease;
 }
 
+/* 暗色主题变量 */
+:root {
+    --bg-color: #f5f5f7;
+    --text-color: #1d1d1f;
+    --container-bg: #ffffff;
+    --border-color: #d2d2d7;
+    --input-bg: #ffffff;
+    --hover-bg: #f8f9fa;
+    --btn-primary-bg: #0071e3;
+    --btn-primary-color: #ffffff;
+    --btn-secondary-bg: #e0e0e0;
+    --btn-secondary-color: #333333;
+    --task-item-bg: #ffffff;
+    --task-item-shadow: rgba(0, 0, 0, 0.04);
+    --modal-overlay: rgba(0, 0, 0, 0.6);
+    --form-bg: #f5f5f7;
+}
+
+/* 暗色主题 */
+body.dark-theme {
+    --bg-color: #1c1c1e;
+    --text-color: #f5f5f7;
+    --container-bg: #2c2c2e;
+    --border-color: #3a3a3c;
+    --input-bg: #3a3a3c;
+    --hover-bg: #3a3a3c;
+    --btn-primary-bg: #0a84ff;
+    --btn-primary-color: #ffffff;
+    --btn-secondary-bg: #3a3a3c;
+    --btn-secondary-color: #f5f5f7;
+    --task-item-bg: #2c2c2e;
+    --task-item-shadow: rgba(0, 0, 0, 0.2);
+    --modal-overlay: rgba(0, 0, 0, 0.8);
+    --form-bg: #3a3a3c;
+    --secondary-text-color: #d1d1d6; /* 次要文字颜色 */
+    --muted-text-color: #aeaeb2; /* 弱化文字颜色 */
+}
+
 html, body {
     height: 100%;
     width: 100%;
@@ -15,8 +53,8 @@ html, body {
 }
 
 body {
-    background: #f5f5f7;
-    color: #1d1d1f;
+    background: var(--bg-color);
+    color: var(--text-color);
     line-height: 1.6;
     min-height: 100vh;
     font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
@@ -29,13 +67,15 @@ body {
     max-width: 800px;
     margin: 30px auto;
     padding: 25px;
-    background-color: white;
+    background-color: var(--container-bg);
     border-radius: 18px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     transition: all 0.3s ease;
-    overflow-y: auto; /* 确保内容可滚动 */
-    height: auto;
-    min-height: 80vh;
+    height: calc(100vh - 60px);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 /* 头部样式 */
@@ -45,11 +85,51 @@ header {
     align-items: center;
     margin-bottom: 40px;
     padding-bottom: 15px;
-    border-bottom: 1px solid #d2d2d7;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.header-controls .data-controls {
+    display: flex;
+    gap: 8px;
+    margin-right: 10px;
+}
+
+.header-controls .data-btn {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    min-width: auto;
+}
+
+.theme-toggle-btn, .help-btn {
+    background: none;
+    border: none;
+    color: var(--text-color);
+    font-size: 1.2rem;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    background-color: var(--form-bg);
+}
+
+.theme-toggle-btn:hover, .help-btn:hover {
+    background-color: var(--hover-bg);
+    transform: scale(1.05);
 }
 
 header h1 {
-    color: #1d1d1f;
+    color: var(--text-color);
     font-size: 2.8rem;
     font-weight: 600;
     letter-spacing: -0.5px;
@@ -81,24 +161,26 @@ header h1 {
     border-radius: 8px 0 0 8px;
     font-size: 1.05rem;
     transition: all 0.3s;
-    background-color: #fff;
+    background-color: var(--input-bg);
+    color: var(--text-color);
 }
 
 #new-task-input:focus {
     outline: none;
-    box-shadow: inset 0 0 0 2px #3498db;
+    box-shadow: inset 0 0 0 2px var(--btn-primary-bg);
 }
 
 #add-task-btn {
-    background-color: #0071e3;
-    color: white;
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-color);
     border: none;
     border-radius: 0 980px 980px 0;
     padding: 0 20px;
     cursor: pointer;
     transition: all 0.3s ease;
     font-size: 1.2rem;
-    font-weight: 500;
+    font-weight: 600;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 #add-task-btn:hover {
@@ -120,27 +202,59 @@ header h1 {
     flex-wrap: wrap;
 }
 
+/* 数据导入导出按钮样式 */
+.data-controls {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    gap: 15px;
+}
+
+.data-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 15px;
+    background-color: var(--btn-secondary-bg);
+    color: var(--btn-secondary-color);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.data-btn:hover {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-color);
+}
+
+.data-btn i {
+    margin-right: 5px;
+}
+
 .filter-btn {
-    background-color: #f8f9fa;
-    border: 1px solid #ddd;
+    background-color: var(--form-bg);
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     padding: 8px 12px;
     cursor: pointer;
     transition: all 0.3s;
     font-size: 0.9rem;
+    color: var(--text-color);
 }
 
 .filter-btn:hover {
-    background-color: #e9ecef;
+    background-color: var(--hover-bg);
     transform: translateY(-2px);
     box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
 .filter-btn.active {
-    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
-    color: white;
-    border-color: #3498db;
-    box-shadow: 0 2px 5px rgba(52, 152, 219, 0.3);
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-color);
+    border-color: var(--btn-primary-bg);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
 }
 
 #clear-completed-btn {
@@ -167,28 +281,59 @@ header h1 {
 
 /* 任务列表 */
 .tasks-container {
-    background-color: white;
+    background-color: var(--container-bg);
     border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 10px var(--task-item-shadow);
     overflow: hidden;
 }
 
 #tasks-list {
     list-style-type: none;
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 5px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--btn-primary-bg) transparent;
+}
+
+/* 自定义滚动条样式 */
+#tasks-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+#tasks-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#tasks-list::-webkit-scrollbar-thumb {
+    background: var(--btn-primary-bg);
+    border-radius: 3px;
+    opacity: 0.6;
+}
+
+#tasks-list::-webkit-scrollbar-thumb:hover {
+    background: #0077ed;
+    opacity: 0.8;
+}
+
+/* 确保头部区域不会滚动 */
+header, .add-task, .filters {
+    flex-shrink: 0;
 }
 
 .task-item {
     display: flex;
     align-items: center;
     padding: 16px 20px;
-    background-color: white;
+    background-color: var(--task-item-bg);
     border-radius: 16px;
     margin-bottom: 15px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--task-item-shadow);
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
-    border: 1px solid rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
 }
 
 .task-item:nth-child(odd) {
@@ -220,10 +365,11 @@ header h1 {
 }
 
 .task-item:hover {
-    background-color: #f8f9fa;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    background-color: var(--hover-bg);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.08);
     z-index: 1;
+    border-color: var(--btn-primary-bg);
 }
 
 .task-item:last-child {
@@ -244,9 +390,53 @@ header h1 {
     outline: none;
 }
 
+/* 紧急程度标识样式 */
+.task-checkbox.urgency-normal {
+    border-color: #34c759; /* 绿色 - 苹果官方绿色 */
+    background-color: rgba(52, 199, 89, 0.1);
+}
+
+.task-checkbox.urgency-started {
+    border-color: #ff9500; /* 橙色 - 苹果官方橙色 */
+    background-color: rgba(255, 149, 0, 0.1);
+}
+
+.task-checkbox.urgency-urgent {
+    border-color: #ff3b30; /* 红色 - 苹果官方红色 */
+    background-color: rgba(255, 59, 48, 0.1);
+}
+
+.task-checkbox.urgency-overdue {
+    border-color: #ff3b30; /* 红色 - 苹果官方红色 */
+    background-color: rgba(255, 59, 48, 0.2);
+    box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.3);
+}
+
+.task-checkbox.urgency-completed {
+    border-color: #8e8e93; /* 灰色 - 苹果官方灰色 */
+    background-color: rgba(142, 142, 147, 0.1);
+}
+
+/* 过期任务样式 */
+.task-overdue {
+    border-left: 3px solid #ff3b30;
+}
+
+.overdue-indicator {
+    background-color: #ff3b30;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-top: 5px;
+    display: inline-block;
+    animation: pulse 1.5s infinite;
+}
+
 .task-checkbox:checked {
-    background-color: #0071e3;
-    border-color: #0071e3;
+    background-color: var(--btn-primary-bg);
+    border-color: var(--btn-primary-bg);
 }
 
 .task-checkbox:checked::after {
@@ -274,17 +464,17 @@ header h1 {
     word-break: break-word;
     transition: all 0.3s;
     font-weight: 500;
-    color: #2c3e50;
+    color: var(--text-color);
 }
 
 .task-completed .task-title {
     text-decoration: line-through;
-    color: #888;
+    color: var(--border-color);
     font-weight: 400;
 }
 
 .task-completed {
-    background-color: #f9f9f9;
+    background-color: var(--hover-bg);
     opacity: 0.85;
 }
 
@@ -292,7 +482,8 @@ header h1 {
     display: flex;
     gap: 15px;
     font-size: 0.85rem;
-    color: #666;
+    color: var(--text-color);
+    opacity: 0.8;
     margin-top: 5px;
     flex-wrap: wrap;
 }
@@ -301,10 +492,11 @@ header h1 {
     display: flex;
     align-items: center;
     gap: 5px;
-    background-color: #f8f9fa;
+    background-color: var(--form-bg);
     padding: 3px 8px;
     border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    box-shadow: 0 1px 3px var(--task-item-shadow);
+    color: var(--text-color);
 }
 
 .priority-indicator {
@@ -361,7 +553,7 @@ header h1 {
     top: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.6);
+    background-color: var(--modal-overlay);
     animation: fadeIn 0.4s;
     backdrop-filter: blur(5px);
     overflow-y: auto; /* 允许模态框内容滚动 */
@@ -374,18 +566,20 @@ header h1 {
     font-size: 1.1rem;
     padding: 10px;
     border-radius: 8px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--border-color);
     transition: all 0.3s ease;
+    background-color: var(--form-bg);
+    color: var(--text-color);
 }
 
 #detail-title:focus {
-    border-color: #007bff;
+    border-color: var(--btn-primary-bg);
     box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
     outline: none;
 }
 
 .modal-content {
-    background-color: white;
+    background-color: var(--container-bg);
     margin: 8% auto;
     padding: 30px;
     border-radius: 20px;
@@ -397,6 +591,7 @@ header h1 {
     max-height: 90vh; /* 限制最大高度 */
     overflow-y: auto; /* 允许内容滚动 */
     -webkit-overflow-scrolling: touch; /* 添加iOS滚动惯性 */
+    color: var(--text-color);
 }
 
 @keyframes slideDown {
@@ -434,7 +629,7 @@ header h1 {
     display: block;
     margin-bottom: 8px;
     font-weight: 500;
-    color: #1d1d1f;
+    color: var(--text-color);
     font-size: 0.95rem;
 }
 
@@ -443,20 +638,21 @@ header h1 {
 .form-group select {
     width: 100%;
     padding: 12px 15px;
-    border: 1px solid #d2d2d7;
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     font-size: 1rem;
     transition: all 0.2s ease;
-    background-color: #f5f5f7;
+    background-color: var(--input-bg);
+    color: var(--text-color);
 }
 
 .form-group input:focus,
 .form-group textarea:focus,
 .form-group select:focus {
     outline: none;
-    border-color: #0071e3;
+    border-color: var(--btn-primary-bg);
     box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
-    background-color: #fff;
+    background-color: var(--input-bg);
 }
 
 .form-group textarea {
@@ -482,21 +678,59 @@ header h1 {
 }
 
 #save-task-btn {
-    background-color: #3498db;
-    color: white;
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-color);
 }
 
 #save-task-btn:hover {
-    background-color: #2980b9;
+    background-color: var(--btn-primary-bg);
+    opacity: 0.9;
 }
 
 #cancel-task-btn {
-    background-color: #e0e0e0;
-    color: #333;
+    background-color: var(--btn-secondary-bg);
+    color: var(--btn-secondary-color);
 }
 
 #cancel-task-btn:hover {
-    background-color: #ccc;
+    background-color: var(--btn-secondary-bg);
+    opacity: 0.9;
+}
+
+/* 删除确认模态框样式 */
+.delete-confirm-content {
+    max-width: 400px;
+    text-align: center;
+}
+
+.delete-confirm-content h2 {
+    margin-bottom: 15px;
+    color: #e74c3c;
+}
+
+.delete-confirm-content p {
+    margin-bottom: 20px;
+    color: #555;
+    line-height: 1.5;
+}
+
+#cancel-delete-btn {
+    background-color: var(--btn-secondary-bg);
+    color: var(--btn-secondary-color);
+}
+
+#cancel-delete-btn:hover {
+    background-color: var(--btn-secondary-bg);
+    opacity: 0.9;
+}
+
+#confirm-delete-btn {
+    background-color: #e74c3c;
+    color: white;
+}
+
+#confirm-delete-btn:hover {
+    background-color: #c0392b;
 }
 
 /* 响应式设计 */
@@ -568,6 +802,11 @@ header h1 {
     .modal-buttons button {
         padding: 10px 15px;
     }
+    
+    .overdue-indicator {
+        padding: 2px 6px;
+        font-size: 0.7rem;
+    }
 }
 
 /* 小屏幕手机适配 */
@@ -608,5 +847,48 @@ header h1 {
         margin: 5% auto;
         padding: 12px;
         border-radius: 15px;
+    }
+    
+    .task-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .task-priority, .task-due-date {
+        margin-top: 5px;
+    }
+    
+    .overdue-indicator {
+        margin-top: 5px;
+        font-size: 0.65rem;
+    }
+}
+
+/* 添加平板设备的媒体查询 */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .container {
+        width: 90%;
+        max-width: 750px;
+    }
+    
+    .task-item {
+        padding: 14px 18px;
+    }
+    
+    .modal-content {
+        max-width: 500px;
+    }
+}
+
+/* 添加动画效果 */
+@keyframes pulse {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+    100% {
+        opacity: 1;
     }
 }

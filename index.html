@@ -11,7 +11,23 @@
     <div class="container">
         <header>
             <h1>我的待办事项</h1>
-            <div class="task-count">剩余任务: <span id="remaining-count">0</span></div>
+            <div class="header-controls">
+                <div class="data-controls">
+                    <button id="export-data-btn" class="data-btn" title="导出数据">
+                        <i class="fas fa-file-export"></i>
+                    </button>
+                    <button id="import-data-btn" class="data-btn" title="导入数据">
+                        <i class="fas fa-file-import"></i>
+                    </button>
+                </div>
+                <button id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="help.html" class="help-btn" title="使用说明">
+                    <i class="fas fa-question-circle"></i>
+                </a>
+                <div class="task-count">剩余任务: <span id="remaining-count">0</span></div>
+            </div>
         </header>
 
         <div class="add-task">
@@ -25,6 +41,8 @@
             <button class="filter-btn" data-filter="completed">已完成</button>
             <button id="clear-completed-btn">清除已完成</button>
         </div>
+        
+
 
         <div class="tasks-container">
             <ul id="tasks-list"></ul>
@@ -45,15 +63,15 @@
                 </div>
                 <div class="form-group">
                     <label for="detail-created-date">创建日期</label>
-                    <input type="date" id="detail-created-date" readonly>
+                    <input type="datetime-local" id="detail-created-date" readonly>
                 </div>
                 <div class="form-group">
                     <label for="detail-start-date">开始时间</label>
-                    <input type="date" id="detail-start-date">
+                    <input type="datetime-local" id="detail-start-date">
                 </div>
                 <div class="form-group">
                     <label for="detail-due-date">截止日期</label>
-                    <input type="date" id="detail-due-date">
+                    <input type="datetime-local" id="detail-due-date">
                 </div>
                 <div class="form-group">
                     <label for="detail-priority">优先级</label>
@@ -66,6 +84,18 @@
                 <div class="modal-buttons">
                     <button id="cancel-task-btn" class="btn cancel-btn">取消</button>
                     <button id="save-task-btn" class="btn save-btn">保存</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 删除确认模态框 -->
+        <div id="delete-confirm-modal" class="modal">
+            <div class="modal-content delete-confirm-content">
+                <h2>确认删除</h2>
+                <p>您确定要删除这个待办事项吗？此操作无法撤销。</p>
+                <div class="modal-buttons">
+                    <button id="cancel-delete-btn" class="btn cancel-btn">取消</button>
+                    <button id="confirm-delete-btn" class="btn delete-btn">删除</button>
                 </div>
             </div>
         </div>

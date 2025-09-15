@@ -11,6 +11,9 @@ const tasksList = document.getElementById('tasks-list');
 const filterBtns = document.querySelectorAll('.filter-btn');
 const clearCompletedBtn = document.getElementById('clear-completed-btn');
 const remainingCount = document.getElementById('remaining-count');
+const themeToggleBtn = document.getElementById('theme-toggle-btn');
+const exportDataBtn = document.getElementById('export-data-btn');
+const importDataBtn = document.getElementById('import-data-btn');
 
 // 模态框元素
 const taskDetailModal = document.getElementById('task-detail-modal');
@@ -24,6 +27,31 @@ const detailPriority = document.getElementById('detail-priority');
 const saveTaskBtn = document.getElementById('save-task-btn');
 const cancelTaskBtn = document.getElementById('cancel-task-btn');
 
+// 删除确认模态框元素
+const deleteConfirmModal = document.getElementById('delete-confirm-modal');
+const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+let taskToDeleteId = null; // 存储待删除任务的ID
+
+// 主题设置
+let isDarkTheme = localStorage.getItem('darkTheme') === 'true';
+
+// 切换主题
+function toggleTheme() {
+    isDarkTheme = !isDarkTheme;
+    document.body.classList.toggle('dark-theme', isDarkTheme);
+    localStorage.setItem('darkTheme', isDarkTheme);
+    
+    // 更新图标
+    themeToggleBtn.innerHTML = isDarkTheme ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+}
+
+// 应用保存的主题
+function applyTheme() {
+    document.body.classList.toggle('dark-theme', isDarkTheme);
+    themeToggleBtn.innerHTML = isDarkTheme ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+}
+
 // 初始化应用
 function initApp() {
     loadTasksFromLocalStorage();
@@ -31,6 +59,7 @@ function initApp() {
     updateRemainingCount();
     setupEventListeners();
     setupTouchSupport(); // 添加触摸支持
+    applyTheme();
 }
 
 // 从 localStorage 加载任务
@@ -91,16 +120,34 @@ function setupEventListeners() {
 
     // 清除已完成任务
     clearCompletedBtn.addEventListener('click', clearCompletedTasks);
+    
+    // 主题切换
+    themeToggleBtn.addEventListener('click', toggleTheme);
+    
+    // 数据导入导出
+    exportDataBtn.addEventListener('click', exportData);
+    importDataBtn.addEventListener('click', importData);
 
-    // 模态框事件
+    // 任务详情模态框事件
     closeModalBtn.addEventListener('click', closeModal);
     saveTaskBtn.addEventListener('click', saveTaskDetails);
     cancelTaskBtn.addEventListener('click', closeModal);
+    
+    // 删除确认模态框事件
+    cancelDeleteBtn.addEventListener('click', closeDeleteConfirmModal);
+    confirmDeleteBtn.addEventListener('click', () => {
+        if (taskToDeleteId) {
+            deleteTask(taskToDeleteId);
+        }
+    });
 
     // 点击模态框外部关闭
     window.addEventListener('click', (e) => {
         if (e.target === taskDetailModal) {
             closeModal();
+        }
+        if (e.target === deleteConfirmModal) {
+            closeDeleteConfirmModal();
         }
     });
 
@@ -118,7 +165,9 @@ function addTask() {
     if (title === '') return;
 
     const today = new Date();
-    const formattedDate = today.toISOString().split('T')[0]; // 格式化为YYYY-MM-DD
+    
+    // 格式化为YYYY-MM-DDThh:mm，支持datetime-local输入
+    const formattedDate = today.toISOString().slice(0, 16);
 
     const newTask = {
         id: Date.now().toString(),
@@ -177,6 +226,18 @@ function toggleTaskStatus(id) {
     }
 }
 
+// 显示删除确认模态框
+function showDeleteConfirmation(id) {
+    taskToDeleteId = id;
+    deleteConfirmModal.style.display = 'block';
+}
+
+// 关闭删除确认模态框
+function closeDeleteConfirmModal() {
+    deleteConfirmModal.style.display = 'none';
+    taskToDeleteId = null;
+}
+
 // 删除任务
 function deleteTask(id) {
     // 添加删除动画
@@ -198,6 +259,9 @@ function deleteTask(id) {
         renderTasks();
         updateRemainingCount();
     }
+    
+    // 关闭确认模态框
+    closeDeleteConfirmModal();
 }
 
 // 开始编辑任务
@@ -317,6 +381,66 @@ function updateRemainingCount() {
     remainingCount.textContent = count;
 }
 
+// 计算任务紧急程度
+function getTaskUrgency(task) {
+    // 如果任务已完成，返回'completed'
+    if (task.completed) {
+        return 'completed';
+    }
+    
+    const now = new Date(); // 获取当前设备的实际时间
+    
+    // 如果有截止日期
+    if (task.dueDate) {
+        try {
+            const dueDate = new Date(task.dueDate);
+            
+            // 检查截止日期是否有效
+            if (isNaN(dueDate.getTime())) {
+                console.warn('无效的截止日期:', task.dueDate);
+            } else {
+                // 使用当前时间直接比较
+                if (now > dueDate) {
+                    return 'overdue'; // 如果当前时间已经超过截止日期，返回'overdue'
+                }
+                
+                // 计算距离截止日期的毫秒数
+                const timeDiff = dueDate.getTime() - now.getTime();
+                const daysUntilDue = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+                
+                // 如果距离截止日期不足三天，返回'urgent'
+                if (daysUntilDue <= 3 && daysUntilDue >= 0) {
+                    return 'urgent';
+                }
+            }
+        } catch (error) {
+            console.error('处理截止日期时出错:', error, '任务:', task);
+        }
+    }
+    
+    // 如果有开始日期
+    if (task.startDate) {
+        try {
+            const startDate = new Date(task.startDate);
+            
+            // 检查开始日期是否有效
+            if (isNaN(startDate.getTime())) {
+                console.warn('无效的开始日期:', task.startDate);
+            } else {
+                // 如果已经到达或超过开始日期，返回'started'
+                if (now >= startDate) {
+                    return 'started';
+                }
+            }
+        } catch (error) {
+            console.error('处理开始日期时出错:', error, '任务:', task);
+        }
+    }
+    
+    // 默认返回'normal'
+    return 'normal';
+}
+
 // 根据筛选条件渲染任务
 function renderTasks() {
     // 使用DocumentFragment优化DOM操作性能
@@ -376,14 +500,30 @@ function renderTasks() {
             setTimeout(() => editInput.focus(), 0);
         } else {
             // 显示模式
+            // 创建任务状态复选框
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.className = 'task-checkbox';
             checkbox.checked = task.completed;
-            checkbox.addEventListener('change', () => toggleTaskStatus(task.id));
             
+            // 添加紧急程度标识
+            const urgency = getTaskUrgency(task);
+            checkbox.classList.add(`urgency-${urgency}`);
+            
+            // 创建任务内容容器
             const taskContent = document.createElement('div');
             taskContent.className = 'task-content';
+            
+            // 添加过期提示
+            if (urgency === 'overdue') {
+                const overdueIndicator = document.createElement('span');
+                overdueIndicator.className = 'overdue-indicator';
+                overdueIndicator.textContent = '已过期';
+                taskItem.classList.add('task-overdue');
+                taskContent.appendChild(overdueIndicator);
+            }
+            
+            checkbox.addEventListener('change', () => toggleTaskStatus(task.id));
             
             const taskTitle = document.createElement('div');
             taskTitle.className = 'task-title';
@@ -442,7 +582,7 @@ function renderTasks() {
             deleteBtn.className = 'delete-btn';
             deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
             deleteBtn.title = '删除';
-            deleteBtn.addEventListener('click', () => deleteTask(task.id));
+            deleteBtn.addEventListener('click', () => showDeleteConfirmation(task.id));
             
             taskActions.appendChild(detailBtn);
             taskActions.appendChild(editBtn);
@@ -465,8 +605,29 @@ function renderTasks() {
 
 // 格式化日期
 function formatDate(dateString) {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('zh-CN');
+    if (!dateString) return '';
+    
+    try {
+        const date = new Date(dateString);
+        
+        // 检查日期是否有效
+        if (isNaN(date.getTime())) {
+            return '无效日期';
+        }
+        
+        // 格式化为年月日时，例如：2023年9月14日 15:30
+        const options = { 
+            year: 'numeric', 
+            month: 'numeric', 
+            day: 'numeric',
+            hour: 'numeric',
+            minute: 'numeric'
+        };
+        return date.toLocaleString('zh-CN', options);
+    } catch (error) {
+        console.error('日期格式化错误:', error, '原始日期字符串:', dateString);
+        return '日期格式错误';
+    }
 }
 
 // 获取优先级文本
@@ -477,6 +638,85 @@ function getPriorityText(priority) {
         case 'low': return '低';
         default: return '中';
     }
+}
+
+// 导出数据功能
+function exportData() {
+    // 添加确认步骤
+    const taskCount = tasks.length;
+    const completedCount = tasks.filter(task => task.completed).length;
+    const pendingCount = taskCount - completedCount;
+    
+    const confirmMessage = `确定要导出数据吗？\n\n当前数据统计：\n• 总任务数：${taskCount}\n• 已完成：${completedCount}\n• 待完成：${pendingCount}\n\n导出的文件将包含所有任务的详细信息。`;
+    
+    if (!confirm(confirmMessage)) {
+        return; // 用户取消导出
+    }
+    
+    // 创建一个包含所有任务的JSON文件
+    const dataStr = JSON.stringify(tasks, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    
+    // 创建一个下载链接
+    const exportFileDefaultName = `待办事项_${new Date().toLocaleDateString('zh-CN').replace(/\//g, '-')}.json`;
+    
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.style.display = 'none';
+    
+    // 添加到文档并触发点击
+    document.body.appendChild(linkElement);
+    linkElement.click();
+    
+    // 清理DOM
+    document.body.removeChild(linkElement);
+    
+    // 显示导出成功提示
+    alert('数据导出成功！');
+}
+
+// 导入数据功能
+function importData() {
+    // 创建文件输入元素
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.json';
+    fileInput.style.display = 'none';
+    
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const importedTasks = JSON.parse(e.target.result);
+                
+                // 确认是否要替换当前数据
+                if (confirm('是否要导入这些数据？这将替换当前所有任务数据。')) {
+                    tasks = importedTasks;
+                    saveTasksToLocalStorage();
+                    renderTasks();
+                    updateRemainingCount();
+                    alert('数据导入成功！');
+                }
+            } catch (error) {
+                alert('导入失败：无效的JSON文件格式');
+                console.error('导入错误:', error);
+            }
+        };
+        reader.readAsText(file);
+    });
+    
+    // 添加到文档并触发点击
+    document.body.appendChild(fileInput);
+    fileInput.click();
+    
+    // 清理DOM
+    setTimeout(() => {
+        document.body.removeChild(fileInput);
+    }, 1000);
 }
 
 // 初始化应用

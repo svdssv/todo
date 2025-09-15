@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待办事项应用 - 使用说明</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        .help-container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 25px;
+            background-color: var(--container-bg);
+            border-radius: 18px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            color: var(--text-color);
+        }
+
+        .help-section {
+            margin-bottom: 30px;
+        }
+
+        .help-section h2 {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .feature-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .feature-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: var(--task-item-bg);
+            border-radius: 10px;
+            box-shadow: 0 2px 5px var(--task-item-shadow);
+        }
+
+        .feature-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--btn-primary-bg);
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: var(--btn-primary-bg);
+            color: var(--btn-primary-color);
+            border: none;
+            border-radius: 980px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="help-container">
+        <header>
+            <h1>使用说明</h1>
+            <div class="header-controls">
+                <button id="theme-toggle-btn" class="theme-toggle-btn" title="切换主题">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <div class="help-section">
+            <h2>基本功能</h2>
+            <ul class="feature-list">
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-plus"></i></div>
+                        添加任务
+                    </div>
+                    <p>在顶部输入框中输入任务标题，然后点击添加按钮或按回车键添加新任务。</p>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-check"></i></div>
+                        完成任务
+                    </div>
+                    <p>点击任务前的复选框标记任务为已完成状态。已完成的任务会显示删除线。</p>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-trash-alt"></i></div>
+                        删除任务
+                    </div>
+                    <p>点击任务右侧的删除图标删除任务。删除前会显示确认对话框，防止误删。</p>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-info-circle"></i></div>
+                        查看和编辑任务详情
+                    </div>
+                    <p>点击任务标题或任务右侧的详情图标可以打开任务详情编辑窗口，您可以：</p>
+                    <ul style="list-style-type: disc; padding-left: 20px; margin-top: 10px;">
+                        <li>修改任务标题</li>
+                        <li>添加详细描述，记录任务的具体内容</li>
+                        <li>设置任务开始时间，系统会根据开始时间自动将任务标记为"已开始"状态（橙色）</li>
+                        <li>设置任务截止日期，当距离截止日期不足3天时，系统会自动将任务标记为"紧急"状态（红色）</li>
+                        <li>设置任务优先级（低、中、高），帮助您区分任务的重要性</li>
+                    </ul>
+                    <p style="margin-top: 10px;">任务详情窗口中的所有修改在点击"保存"按钮后生效。如果删除任务标题并保存，该任务将被自动删除。</p>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-flag"></i></div>
+                        任务优先级管理
+                    </div>
+                    <p>在任务详情中可以设置任务的优先级，帮助您合理安排工作顺序：</p>
+                    <ul style="list-style-type: disc; padding-left: 20px; margin-top: 10px;">
+                        <li><span style="color: #34c759; font-weight: bold;">低优先级</span>：不紧急且重要性较低的任务</li>
+                        <li><span style="color: #007aff; font-weight: bold;">中优先级</span>：默认优先级，一般重要性的任务</li>
+                        <li><span style="color: #ff3b30; font-weight: bold;">高优先级</span>：重要且需要优先处理的任务</li>
+                    </ul>
+                    <p style="margin-top: 10px;">任务列表中会显示优先级标识，帮助您快速识别重要任务。您可以结合任务紧急程度和优先级，更有效地规划您的工作。</p>
+                </li>
+            </ul>
+        </div>
+
+        <div class="help-section">
+            <h2>高级功能</h2>
+            <ul class="feature-list">
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-database"></i></div>
+                        数据存储与备份
+                    </div>
+                    <p>本应用采用本地存储技术，确保您的数据安全：</p>
+                    <ul style="list-style-type: disc; padding-left: 20px; margin-top: 10px;">
+                        <li>所有任务数据都存储在浏览器的本地存储(localStorage)中</li>
+                        <li>关闭页面或浏览器后，您的数据不会丢失</li>
+                        <li>重新打开应用时，所有任务会自动恢复</li>
+                        <li>数据存储在当前使用的设备和浏览器中，不会上传到云端</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>注意</strong>：清除浏览器缓存或使用隐私模式可能会导致数据丢失，建议定期使用导出功能备份重要数据。</p>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-filter"></i></div>
+                        筛选和管理任务
+                    </div>
+                    <p>使用顶部的筛选按钮可以筛选显示不同状态的任务：</p>
+                    <ul style="list-style-type: disc; padding-left: 20px; margin-top: 10px;">
+                        <li><strong>全部</strong>：显示所有任务，包括已完成和未完成的任务</li>
+                        <li><strong>未完成</strong>：只显示尚未完成的任务，帮助您专注于待办事项</li>
+                        <li><strong>已完成</strong>：只显示已经完成的任务，方便您查看完成记录</li>
+                    </ul>
+                    <p style="margin-top: 10px;">您还可以使用"清除已完成"按钮一键删除所有已完成的任务，保持任务列表整洁。页面顶部会显示当前剩余未完成任务的数量，帮助您了解工作进度。</p>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-exclamation-circle"></i></div>
+                        任务紧急程度
+                    </div>
+                    <p>任务复选框的颜色表示紧急程度：</p>
+                    <ul style="list-style-type: disc; padding-left: 20px; margin-top: 10px;">
+                        <li><span style="color: #34c759; font-weight: bold;">绿色</span>：普通任务，没有设置开始时间或未到开始时间，且距离截止日期超过3天</li>
+                        <li><span style="color: #ff9500; font-weight: bold;">橙色</span>：已开始任务，当前日期已达到或超过任务设定的开始日期</li>
+                        <li><span style="color: #ff3b30; font-weight: bold;">红色</span>：紧急任务，距离截止日期不足3天（含3天）</li>
+                        <li><span style="color: #8e8e93; font-weight: bold;">灰色</span>：已完成任务，任务被标记为完成状态</li>
+                    </ul>
+                    <p style="margin-top: 10px;">紧急程度会根据任务的开始日期、截止日期和完成状态自动变化。对于已过截止日期的任务，系统会显示红色的"已过期"标识，提醒您及时处理。</p>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-moon"></i></div>
+                        主题切换
+                    </div>
+                    <p>点击右上角的主题切换按钮可以在明亮和灰暗主题之间切换：</p>
+                    <ul style="list-style-type: disc; padding-left: 20px; margin-top: 10px;">
+                        <li><strong>明亮主题</strong>：默认主题，适合日间使用，界面清晰明亮</li>
+                        <li><strong>灰暗主题</strong>：深色背景，减少屏幕亮度，适合夜间使用，保护眼睛</li>
+                    </ul>
+                    <p style="margin-top: 10px;">您的主题选择会自动保存在本地，下次访问时会自动应用您上次选择的主题。所有功能在两种主题下均可正常使用，暗色主题经过优化，确保文字和界面元素在深色背景下清晰可见。</p>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                        时间显示
+                    </div>
+                    <p>任务的创建日期、开始时间和截止日期支持精确到年月日时分的显示格式。</p>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+                        响应式设计
+                    </div>
+                    <p>本应用采用响应式设计，可以在不同设备上流畅使用：</p>
+                    <ul style="list-style-type: disc; padding-left: 20px; margin-top: 10px;">
+                        <li><strong>桌面电脑</strong>：提供完整功能和最佳视觉体验</li>
+                        <li><strong>平板电脑</strong>：优化布局，确保操作便捷</li>
+                        <li><strong>手机</strong>：自动调整界面元素大小和位置，确保在小屏幕上也能轻松使用</li>
+                    </ul>
+                    <p style="margin-top: 10px;">无论您使用什么设备，都能获得一致的功能体验和舒适的视觉效果。</p>
+                </li>
+                <li class="feature-item">
+                    <div class="feature-title">
+                        <div class="feature-icon"><i class="fas fa-file-export"></i></div>
+                        导入/导出数据
+                    </div>
+                    <p>本应用提供完整的数据导入导出功能：</p>
+                    <ul style="list-style-type: disc; padding-left: 20px; margin-top: 10px;">
+                        <li><strong>导出数据</strong>：点击设置菜单中的"导出数据"，系统会生成一个JSON格式的文件，包含所有任务信息</li>
+                        <li><strong>导入数据</strong>：点击设置菜单中的"导入数据"，选择之前导出的JSON文件，系统会将文件中的任务数据添加到当前任务列表中</li>
+                    </ul>
+                    <p style="margin-top: 10px;">您可以使用此功能：</p>
+                    <ul style="list-style-type: disc; padding-left: 20px; margin-top: 5px;">
+                        <li>定期备份重要任务数据</li>
+                        <li>在不同设备或浏览器之间同步任务</li>
+                        <li>在清除浏览器数据前保存任务列表</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>提示</strong>：导入操作会将新数据添加到现有数据中，而不会覆盖现有数据，如需完全替换数据，请先清除所有任务。</p>
+                </li>
+            </ul>
+        </div>
+
+        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> 返回应用</a>
+    </div>
+
+    <script>
+        // 主题切换功能
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        let isDarkTheme = localStorage.getItem('darkTheme') === 'true';
+
+        // 切换主题
+        function toggleTheme() {
+            isDarkTheme = !isDarkTheme;
+            document.body.classList.toggle('dark-theme', isDarkTheme);
+            localStorage.setItem('darkTheme', isDarkTheme);
+            
+            // 更新图标
+            themeToggleBtn.innerHTML = isDarkTheme ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        }
+
+        // 应用保存的主题
+        function applyTheme() {
+            document.body.classList.toggle('dark-theme', isDarkTheme);
+            themeToggleBtn.innerHTML = isDarkTheme ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        }
+
+        // 设置事件监听器
+        themeToggleBtn.addEventListener('click', toggleTheme);
+
+        // 初始化应用主题
+        applyTheme();
+    </script>
+</body>
+</html>
