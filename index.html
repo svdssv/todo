@@ -8,9 +8,15 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
+    <!-- 头部控制按钮 -->
+    <button id="header-toggle-btn" class="header-toggle-btn" title="点击隐藏头部">
+        <i class="fas fa-chevron-up"></i>
+        <span>点击隐藏头部</span>
+    </button>
+    
     <div class="container">
-        <header>
-            <h1>我的待办事项</h1>
+        <header id="main-header">
+            <h1>待办事项</h1>
             <div class="header-controls">
                 <div class="data-controls">
                     <button id="export-data-btn" class="data-btn" title="导出数据">
@@ -96,6 +102,18 @@
                 <div class="modal-buttons">
                     <button id="cancel-delete-btn" class="btn cancel-btn">取消</button>
                     <button id="confirm-delete-btn" class="btn delete-btn">删除</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 清除已完成任务确认模态框 -->
+        <div id="clear-completed-confirm-modal" class="modal">
+            <div class="modal-content delete-confirm-content">
+                <h2>确认清除</h2>
+                <p>您确定要清除所有已完成的待办事项吗？此操作无法撤销。</p>
+                <div class="modal-buttons">
+                    <button id="cancel-clear-btn" class="btn cancel-btn">取消</button>
+                    <button id="confirm-clear-btn" class="btn delete-btn">清除</button>
                 </div>
             </div>
         </div>

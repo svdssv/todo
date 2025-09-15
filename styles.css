@@ -63,6 +63,138 @@ body {
     position: relative;
 }
 
+/* 头部控制按钮样式 */
+.header-toggle-btn {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--container-bg);
+    color: var(--text-color);
+    border: 2px solid var(--border-color);
+    border-radius: 15px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    z-index: 100;
+}
+
+.header-toggle-btn:hover {
+    background: var(--hover-bg);
+    transform: translateX(-50%) translateY(-2px);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+    border-color: var(--btn-primary-bg);
+}
+
+.header-toggle-btn:active {
+    transform: translateX(-50%) translateY(0);
+}
+
+.header-toggle-btn i {
+    font-size: 0.8rem;
+    transition: transform 0.3s ease;
+}
+
+.header-toggle-btn.header-hidden i {
+    transform: rotate(180deg);
+}
+
+/* 头部隐藏状态 */
+body.header-hidden .container {
+    padding-top: 0; /* 按钮位置已调整，不需要额外空间 */
+}
+
+body.header-hidden #main-header {
+    display: none;
+}
+
+body.header-hidden .header-toggle-btn {
+    top: 10px;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-color);
+    border-color: var(--btn-primary-bg);
+    border-radius: 15px;
+    border: 2px solid var(--btn-primary-bg);
+}
+
+body.header-hidden .tasks-container {
+    flex: 1;
+    min-height: 0;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .header-toggle-btn {
+        padding: 5px 10px;
+        font-size: 0.75rem;
+        border-radius: 12px;
+        top: 8px;
+    }
+    
+    .header-toggle-btn span {
+        display: none; /* 在小屏幕上隐藏文字，只显示图标 */
+    }
+    
+    body.header-hidden .header-toggle-btn {
+        border-radius: 12px;
+        top: 8px;
+    }
+    
+    .container {
+        margin: 15px auto;
+        padding: 15px;
+        border-radius: 12px;
+    }
+    
+    header h1 {
+        font-size: 2.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-toggle-btn {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+        top: 6px;
+        border-radius: 10px;
+    }
+    
+    body.header-hidden .header-toggle-btn {
+        top: 6px;
+        border-radius: 10px;
+    }
+    
+    .container {
+        margin: 10px;
+        padding: 12px;
+        border-radius: 10px;
+        height: calc(100vh - 20px);
+    }
+    
+    body.header-hidden .container {
+        padding-top: 0;
+    }
+    
+    header h1 {
+        font-size: 1.8rem;
+    }
+    
+    .header-controls {
+        gap: 8px;
+    }
+    
+    .task-count {
+        font-size: 0.85rem;
+        padding: 6px 12px;
+    }
+}
+
 .container {
     max-width: 800px;
     margin: 30px auto;
@@ -76,6 +208,7 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    position: relative;
 }
 
 /* 头部样式 */
@@ -285,6 +418,10 @@ header h1 {
     border-radius: 8px;
     box-shadow: 0 2px 10px var(--task-item-shadow);
     overflow: hidden;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 #tasks-list {
@@ -294,6 +431,7 @@ header h1 {
     padding-right: 5px;
     scrollbar-width: thin;
     scrollbar-color: var(--btn-primary-bg) transparent;
+    min-height: 0;
 }
 
 /* 自定义滚动条样式 */

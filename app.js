@@ -14,6 +14,7 @@ const remainingCount = document.getElementById('remaining-count');
 const themeToggleBtn = document.getElementById('theme-toggle-btn');
 const exportDataBtn = document.getElementById('export-data-btn');
 const importDataBtn = document.getElementById('import-data-btn');
+const headerToggleBtn = document.getElementById('header-toggle-btn');
 
 // 模态框元素
 const taskDetailModal = document.getElementById('task-detail-modal');
@@ -27,14 +28,22 @@ const detailPriority = document.getElementById('detail-priority');
 const saveTaskBtn = document.getElementById('save-task-btn');
 const cancelTaskBtn = document.getElementById('cancel-task-btn');
 
-// 删除确认模态框元素
+// 删除确认模态框相关元素
 const deleteConfirmModal = document.getElementById('delete-confirm-modal');
 const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
 const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
 let taskToDeleteId = null; // 存储待删除任务的ID
 
+// 清除已完成任务确认模态框相关元素
+const clearCompletedConfirmModal = document.getElementById('clear-completed-confirm-modal');
+const cancelClearBtn = document.getElementById('cancel-clear-btn');
+const confirmClearBtn = document.getElementById('confirm-clear-btn');
+
 // 主题设置
 let isDarkTheme = localStorage.getItem('darkTheme') === 'true';
+
+// 头部隐藏状态
+let isHeaderHidden = localStorage.getItem('headerHidden') === 'true';
 
 // 切换主题
 function toggleTheme() {
@@ -52,6 +61,47 @@ function applyTheme() {
     themeToggleBtn.innerHTML = isDarkTheme ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
 }
 
+// 切换头部显示/隐藏
+function toggleHeader() {
+    isHeaderHidden = !isHeaderHidden;
+    document.body.classList.toggle('header-hidden', isHeaderHidden);
+    headerToggleBtn.classList.toggle('header-hidden', isHeaderHidden);
+    localStorage.setItem('headerHidden', isHeaderHidden);
+    
+    // 更新按钮文本和图标
+    const buttonText = headerToggleBtn.querySelector('span');
+    const buttonIcon = headerToggleBtn.querySelector('i');
+    
+    if (isHeaderHidden) {
+        buttonText.textContent = '点击恢复头部';
+        buttonIcon.className = 'fas fa-chevron-down';
+        headerToggleBtn.title = '点击恢复头部';
+    } else {
+        buttonText.textContent = '点击隐藏头部';
+        buttonIcon.className = 'fas fa-chevron-up';
+        headerToggleBtn.title = '点击隐藏头部';
+    }
+}
+
+// 应用保存的头部状态
+function applyHeaderState() {
+    document.body.classList.toggle('header-hidden', isHeaderHidden);
+    headerToggleBtn.classList.toggle('header-hidden', isHeaderHidden);
+    
+    const buttonText = headerToggleBtn.querySelector('span');
+    const buttonIcon = headerToggleBtn.querySelector('i');
+    
+    if (isHeaderHidden) {
+        buttonText.textContent = '点击恢复头部';
+        buttonIcon.className = 'fas fa-chevron-down';
+        headerToggleBtn.title = '点击恢复头部';
+    } else {
+        buttonText.textContent = '点击隐藏头部';
+        buttonIcon.className = 'fas fa-chevron-up';
+        headerToggleBtn.title = '点击隐藏头部';
+    }
+}
+
 // 初始化应用
 function initApp() {
     loadTasksFromLocalStorage();
@@ -60,6 +110,7 @@ function initApp() {
     setupEventListeners();
     setupTouchSupport(); // 添加触摸支持
     applyTheme();
+    applyHeaderState();
 }
 
 // 从 localStorage 加载任务
@@ -119,7 +170,7 @@ function setupEventListeners() {
     });
 
     // 清除已完成任务
-    clearCompletedBtn.addEventListener('click', clearCompletedTasks);
+    clearCompletedBtn.addEventListener('click', showClearCompletedConfirmation);
     
     // 主题切换
     themeToggleBtn.addEventListener('click', toggleTheme);
@@ -127,6 +178,9 @@ function setupEventListeners() {
     // 数据导入导出
     exportDataBtn.addEventListener('click', exportData);
     importDataBtn.addEventListener('click', importData);
+    
+    // 头部切换
+    headerToggleBtn.addEventListener('click', toggleHeader);
 
     // 任务详情模态框事件
     closeModalBtn.addEventListener('click', closeModal);
@@ -140,6 +194,13 @@ function setupEventListeners() {
             deleteTask(taskToDeleteId);
         }
     });
+    
+    // 清除已完成任务确认模态框事件
+    cancelClearBtn.addEventListener('click', closeClearCompletedConfirmModal);
+    confirmClearBtn.addEventListener('click', () => {
+        clearCompletedTasks();
+        closeClearCompletedConfirmModal();
+    });
 
     // 点击模态框外部关闭
     window.addEventListener('click', (e) => {
@@ -148,6 +209,9 @@ function setupEventListeners() {
         }
         if (e.target === deleteConfirmModal) {
             closeDeleteConfirmModal();
+        }
+        if (e.target === clearCompletedConfirmModal) {
+            closeClearCompletedConfirmModal();
         }
     });
 
@@ -166,8 +230,13 @@ function addTask() {
 
     const today = new Date();
     
-    // 格式化为YYYY-MM-DDThh:mm，支持datetime-local输入
-    const formattedDate = today.toISOString().slice(0, 16);
+    // 格式化为YYYY-MM-DDThh:mm，使用本地时间而非UTC时间
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    const hours = String(today.getHours()).padStart(2, '0');
+    const minutes = String(today.getMinutes()).padStart(2, '0');
+    const formattedDate = `${year}-${month}-${day}T${hours}:${minutes}`;
 
     const newTask = {
         id: Date.now().toString(),
@@ -236,6 +305,21 @@ function showDeleteConfirmation(id) {
 function closeDeleteConfirmModal() {
     deleteConfirmModal.style.display = 'none';
     taskToDeleteId = null;
+}
+
+// 显示清除已完成任务确认对话框
+function showClearCompletedConfirmation() {
+    const completedTasks = tasks.filter(task => task.completed);
+    if (completedTasks.length === 0) {
+        alert('没有已完成的任务需要清除');
+        return;
+    }
+    clearCompletedConfirmModal.style.display = 'block';
+}
+
+// 关闭清除已完成任务确认模态框
+function closeClearCompletedConfirmModal() {
+    clearCompletedConfirmModal.style.display = 'none';
 }
 
 // 删除任务
