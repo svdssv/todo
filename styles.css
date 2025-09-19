@@ -493,10 +493,43 @@ header, .add-task, .filters {
 }
 
 @keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-    100% { transform: scale(1); }
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
 }
+
+/* 任务高亮动画 */
+@keyframes highlight {
+    0% {
+        background-color: transparent;
+        box-shadow: 0 0 0 rgba(74, 144, 226, 0);
+    }
+    50% {
+        background-color: rgba(74, 144, 226, 0.1);
+        box-shadow: 0 0 20px rgba(74, 144, 226, 0.3);
+    }
+    100% {
+        background-color: transparent;
+        box-shadow: 0 0 0 rgba(74, 144, 226, 0);
+    }
+}
+
+/* 高亮显示的任务 */
+.task-item.highlighted {
+    animation: highlight 3s ease-in-out;
+    border: 2px solid #4a90e2;
+    border-radius: 8px;
+}
+
+
+
+
 
 .pulse-animation {
     animation: pulse 0.5s ease-in-out;
@@ -1028,5 +1061,180 @@ header, .add-task, .filters {
     }
     100% {
         opacity: 1;
+    }
+}
+
+/* 通知按钮样式 */
+.notification-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    transition: all 0.3s ease;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.notification-btn:active {
+    transform: translateY(-1px);
+}
+
+/* 通知设置模态框样式 */
+.notification-settings-content {
+    max-width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.notification-permission {
+    margin-bottom: 25px;
+    padding: 15px;
+    background: var(--container-bg);
+    border-radius: 8px;
+    border-left: 4px solid var(--btn-primary-bg);
+}
+
+.notification-permission h3 {
+    margin: 0 0 10px 0;
+    color: var(--text-color);
+    font-size: 1.1rem;
+}
+
+.notification-permission p {
+    margin: 0 0 10px 0;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.notification-timing {
+    margin-bottom: 25px;
+}
+
+.notification-timing h3 {
+    margin: 20px 0 15px 0;
+    color: var(--text-color);
+    font-size: 1.1rem;
+    border-bottom: 2px solid var(--btn-primary-bg);
+    padding-bottom: 5px;
+}
+
+.timing-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.timing-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-color);
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+}
+
+.timing-group label:hover {
+    background-color: var(--container-bg);
+}
+
+.timing-group input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--btn-primary-bg);
+    cursor: pointer;
+}
+
+.timing-group input[type="number"] {
+    width: 80px;
+    padding: 4px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--input-bg);
+    color: var(--text-color);
+    font-size: 0.9rem;
+    margin: 0 5px;
+}
+
+.timing-group input[type="number"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.timing-group input[type="number"]:focus {
+    outline: none;
+    border-color: var(--btn-primary-bg);
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+/* 权限状态样式 */
+.permission-granted {
+    color: #27ae60;
+    font-weight: 500;
+}
+
+.permission-denied {
+    color: #e74c3c;
+    font-weight: 500;
+}
+
+.permission-default {
+    color: #f39c12;
+    font-weight: 500;
+}
+
+/* 测试通知按钮样式 */
+.test-btn {
+    background-color: #17a2b8;
+    color: white;
+    margin-left: 10px;
+}
+
+.test-btn:hover {
+    background-color: #138496;
+    opacity: 0.9;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .notification-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+        bottom: 15px;
+        right: 15px;
+    }
+    
+    .notification-settings-content {
+        max-width: 95vw;
+        margin: 10px;
+    }
+    
+    .timing-group {
+        gap: 10px;
+    }
+    
+    .timing-group label {
+        font-size: 0.9rem;
+        padding: 6px;
     }
 }

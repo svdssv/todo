@@ -117,6 +117,69 @@
                 </div>
             </div>
         </div>
+
+        <!-- Notification Settings Modal -->
+        <div id="notification-settings-modal" class="modal">
+            <div class="modal-content notification-settings-content">
+                <h2>通知设置</h2>
+                <div class="notification-permission">
+                    <h3>通知权限</h3>
+                    <p id="permission-status">检查通知权限状态...</p>
+                    <button id="request-permission-btn" class="btn" style="display: none;">启用通知</button>
+                    <button id="test-notification-btn" class="btn test-btn" style="display: none;">测试通知</button>
+                </div>
+                
+                <div class="notification-timing">
+                    <h3>任务开始提醒</h3>
+                    <div class="timing-group">
+                        <label>
+                            <input type="checkbox" id="start-1day" checked>
+                            任务开始前 1 天
+                        </label>
+                        <label>
+                            <input type="checkbox" id="start-custom">
+                            自定义时间：
+                            <input type="number" id="start-custom-hours" min="1" max="168" value="24" disabled>
+                            小时前
+                        </label>
+                    </div>
+                    
+                    <h3>任务截止提醒</h3>
+                    <div class="timing-group">
+                        <label>
+                            <input type="checkbox" id="due-3days" checked>
+                            截止前 3 天
+                        </label>
+                        <label>
+                            <input type="checkbox" id="due-1day" checked>
+                            截止前 1 天
+                        </label>
+                        <label>
+                            <input type="checkbox" id="due-2hours" checked>
+                            截止前 2 小时
+                        </label>
+                        <label>
+                            <input type="checkbox" id="due-custom">
+                            自定义时间：
+                            <input type="number" id="due-custom-hours" min="1" max="168" value="12" disabled>
+                            小时前
+                        </label>
+                    </div>
+                </div>
+                
+
+                
+                <div class="modal-buttons">
+                    <button id="cancel-notification-btn" class="btn cancel-btn">取消</button>
+                    <button id="save-notification-btn" class="btn">保存设置</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Notification Button -->
+        <button id="notification-btn" class="notification-btn" title="通知设置">
+            🔔
+        </button>
     </div>
 
     <script src="app.js"></script>

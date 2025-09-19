@@ -39,6 +39,38 @@ const clearCompletedConfirmModal = document.getElementById('clear-completed-conf
 const cancelClearBtn = document.getElementById('cancel-clear-btn');
 const confirmClearBtn = document.getElementById('confirm-clear-btn');
 
+// 通知相关元素
+const notificationBtn = document.getElementById('notification-btn');
+const notificationModal = document.getElementById('notification-settings-modal');
+const permissionStatus = document.getElementById('permission-status');
+const requestPermissionBtn = document.getElementById('request-permission-btn');
+const testNotificationBtn = document.getElementById('test-notification-btn');
+const cancelNotificationBtn = document.getElementById('cancel-notification-btn');
+const saveNotificationBtn = document.getElementById('save-notification-btn');
+
+
+// 通知设置元素
+const startOneDayCheckbox = document.getElementById('start-1day');
+const startCustomCheckbox = document.getElementById('start-custom');
+const startCustomHours = document.getElementById('start-custom-hours');
+const dueThreeDaysCheckbox = document.getElementById('due-3days');
+const dueOneDayCheckbox = document.getElementById('due-1day');
+const dueTwoHoursCheckbox = document.getElementById('due-2hours');
+const dueCustomCheckbox = document.getElementById('due-custom');
+const dueCustomHours = document.getElementById('due-custom-hours');
+
+// 通知相关变量
+let notificationSettings = {
+    beforeStart: [24 * 60 * 60 * 1000], // 默认开始前1天
+    beforeDue: [
+        3 * 24 * 60 * 60 * 1000, // 3天前
+        24 * 60 * 60 * 1000,     // 1天前
+        2 * 60 * 60 * 1000       // 2小时前
+    ]
+};
+let serviceWorkerRegistration = null;
+let notificationCheckInterval = null;
+
 // 主题设置
 let isDarkTheme = localStorage.getItem('darkTheme') === 'true';
 
@@ -105,12 +137,20 @@ function applyHeaderState() {
 // 初始化应用
 function initApp() {
     loadTasksFromLocalStorage();
+    
+
+    
     renderTasks();
     updateRemainingCount();
     setupEventListeners();
     setupTouchSupport(); // 添加触摸支持
     applyTheme();
     applyHeaderState();
+    
+    // 定期同步任务数据到Service Worker
+    setInterval(() => {
+        updateServiceWorkerTasks();
+    }, 30000); // 每30秒同步一次
 }
 
 // 从 localStorage 加载任务
@@ -124,6 +164,9 @@ function loadTasksFromLocalStorage() {
 // 保存任务到 localStorage
 function saveTasksToLocalStorage() {
     localStorage.setItem('tasks', JSON.stringify(tasks));
+    
+    // 同时更新Service Worker的任务数据
+    updateServiceWorkerTasks();
 }
 
 // 设置触摸支持
@@ -201,6 +244,25 @@ function setupEventListeners() {
         clearCompletedTasks();
         closeClearCompletedConfirmModal();
     });
+    
+    // 通知相关事件监听器
+    notificationBtn.addEventListener('click', openNotificationSettings);
+    cancelNotificationBtn.addEventListener('click', closeNotificationSettings);
+    saveNotificationBtn.addEventListener('click', saveNotificationSettings);
+
+    requestPermissionBtn.addEventListener('click', requestNotificationPermission);
+    testNotificationBtn.addEventListener('click', sendTestNotification);
+    
+
+    
+    // 自定义时间复选框事件
+    startCustomCheckbox.addEventListener('change', () => {
+        startCustomHours.disabled = !startCustomCheckbox.checked;
+    });
+    
+    dueCustomCheckbox.addEventListener('change', () => {
+        dueCustomHours.disabled = !dueCustomCheckbox.checked;
+    });
 
     // 点击模态框外部关闭
     window.addEventListener('click', (e) => {
@@ -212,6 +274,9 @@ function setupEventListeners() {
         }
         if (e.target === clearCompletedConfirmModal) {
             closeClearCompletedConfirmModal();
+        }
+        if (e.target === notificationModal) {
+            closeNotificationSettings();
         }
     });
 
@@ -263,6 +328,9 @@ function addTask() {
     updateRemainingCount();
     newTaskInput.value = '';
     newTaskInput.focus();
+    
+    // 更新Service Worker的任务数据
+    updateServiceWorkerTasks();
 }
 
 // 切换任务完成状态
@@ -292,6 +360,9 @@ function toggleTaskStatus(id) {
         saveTasksToLocalStorage();
         renderTasks();
         updateRemainingCount();
+        
+        // 更新Service Worker的任务数据
+        updateServiceWorkerTasks();
     }
 }
 
@@ -336,12 +407,18 @@ function deleteTask(id) {
             saveTasksToLocalStorage();
             renderTasks();
             updateRemainingCount();
+            
+            // 更新Service Worker的任务数据
+            updateServiceWorkerTasks();
         }, 500);
     } else {
         tasks = tasks.filter(task => task.id !== id);
         saveTasksToLocalStorage();
         renderTasks();
         updateRemainingCount();
+        
+        // 更新Service Worker的任务数据
+        updateServiceWorkerTasks();
     }
     
     // 关闭确认模态框
@@ -457,6 +534,9 @@ function clearCompletedTasks() {
     saveTasksToLocalStorage();
     renderTasks();
     updateRemainingCount();
+    
+    // 更新Service Worker的任务数据
+    updateServiceWorkerTasks();
 }
 
 // 更新剩余任务数量
@@ -804,4 +884,496 @@ function importData() {
 }
 
 // 初始化应用
-document.addEventListener('DOMContentLoaded', initApp);
+// 通知相关函数
+
+// 初始化通知功能
+async function initNotifications() {
+    // 注册Service Worker
+    if ('serviceWorker' in navigator) {
+        try {
+            serviceWorkerRegistration = await navigator.serviceWorker.register('./sw.js');
+            console.log('Service Worker注册成功');
+            
+            // 监听来自Service Worker的消息
+            navigator.serviceWorker.addEventListener('message', handleServiceWorkerMessage);
+            
+            // 等待Service Worker激活
+            await serviceWorkerRegistration.ready;
+            
+            // 发送初始任务数据到Service Worker
+            setTimeout(() => {
+                updateServiceWorkerTasks();
+                updateServiceWorkerSettings();
+            }, 1000);
+            
+        } catch (error) {
+            console.error('Service Worker注册失败:', error);
+        }
+    } else {
+        console.warn('浏览器不支持Service Worker');
+    }
+    
+    // 加载通知设置
+    loadNotificationSettings();
+    
+    // 检查通知权限状态
+    updatePermissionStatus();
+    
+    // 开始定期检查通知（作为备用机制）
+    startNotificationCheck();
+}
+
+// 打开通知设置模态框
+function openNotificationSettings() {
+    updatePermissionStatus();
+    loadNotificationSettingsToUI();
+    notificationModal.style.display = 'block';
+}
+
+// 关闭通知设置模态框
+function closeNotificationSettings() {
+    notificationModal.style.display = 'none';
+}
+
+// 更新权限状态显示
+function updatePermissionStatus() {
+    if (!('Notification' in window)) {
+        permissionStatus.textContent = '此浏览器不支持通知功能';
+        permissionStatus.className = 'permission-denied';
+        requestPermissionBtn.style.display = 'none';
+        testNotificationBtn.style.display = 'none';
+        return;
+    }
+    
+    const permission = Notification.permission;
+    switch (permission) {
+        case 'granted':
+            permissionStatus.textContent = '通知权限已授予';
+            permissionStatus.className = 'permission-granted';
+            requestPermissionBtn.style.display = 'none';
+            testNotificationBtn.style.display = 'inline-block';
+            break;
+        case 'denied':
+            permissionStatus.textContent = '通知权限被拒绝，请在浏览器设置中手动启用';
+            permissionStatus.className = 'permission-denied';
+            requestPermissionBtn.style.display = 'none';
+            testNotificationBtn.style.display = 'none';
+            break;
+        case 'default':
+            permissionStatus.textContent = '需要授权通知权限';
+            permissionStatus.className = 'permission-default';
+            requestPermissionBtn.style.display = 'inline-block';
+            testNotificationBtn.style.display = 'none';
+            break;
+    }
+}
+
+// 请求通知权限
+async function requestNotificationPermission() {
+    if (!('Notification' in window)) {
+        alert('此浏览器不支持通知功能');
+        return;
+    }
+    
+    try {
+        const permission = await Notification.requestPermission();
+        updatePermissionStatus();
+        
+        if (permission === 'granted') {
+            console.log('通知权限已授权');
+            // 发送测试通知确认权限授权成功
+            setTimeout(() => {
+                new Notification('待办事项提醒', {
+                    body: '通知权限已成功授权！您将收到任务提醒。',
+                    icon: '/favicon.ico',
+                    tag: 'permission-granted'
+                });
+            }, 500);
+        }
+    } catch (error) {
+        console.error('请求通知权限失败:', error);
+    }
+}
+
+// 加载通知设置到UI
+function loadNotificationSettingsToUI() {
+    const settings = notificationSettings;
+    
+    // 开始提醒设置
+    startOneDayCheckbox.checked = settings.beforeStart.includes(24 * 60 * 60 * 1000);
+    
+    // 截止提醒设置
+    dueThreeDaysCheckbox.checked = settings.beforeDue.includes(3 * 24 * 60 * 60 * 1000);
+    dueOneDayCheckbox.checked = settings.beforeDue.includes(24 * 60 * 60 * 1000);
+    dueTwoHoursCheckbox.checked = settings.beforeDue.includes(2 * 60 * 60 * 1000);
+    
+    // 检查自定义设置
+    const customStartTimes = settings.beforeStart.filter(time => time !== 24 * 60 * 60 * 1000);
+    const customDueTimes = settings.beforeDue.filter(time => 
+        time !== 3 * 24 * 60 * 60 * 1000 && 
+        time !== 24 * 60 * 60 * 1000 && 
+        time !== 2 * 60 * 60 * 1000
+    );
+    
+    if (customStartTimes.length > 0) {
+        startCustomCheckbox.checked = true;
+        startCustomHours.disabled = false;
+        startCustomHours.value = Math.round(customStartTimes[0] / (60 * 60 * 1000));
+    } else {
+        startCustomCheckbox.checked = false;
+        startCustomHours.disabled = true;
+    }
+    
+    if (customDueTimes.length > 0) {
+        dueCustomCheckbox.checked = true;
+        dueCustomHours.disabled = false;
+        dueCustomHours.value = Math.round(customDueTimes[0] / (60 * 60 * 1000));
+    } else {
+        dueCustomCheckbox.checked = false;
+        dueCustomHours.disabled = true;
+    }
+}
+
+// 保存通知设置
+function saveNotificationSettings() {
+    const newSettings = {
+        beforeStart: [],
+        beforeDue: []
+    };
+    
+    // 开始提醒
+    if (startOneDayCheckbox.checked) {
+        newSettings.beforeStart.push(24 * 60 * 60 * 1000);
+    }
+    if (startCustomCheckbox.checked) {
+        const hours = parseInt(startCustomHours.value) || 24;
+        newSettings.beforeStart.push(hours * 60 * 60 * 1000);
+    }
+    
+    // 截止提醒
+    if (dueThreeDaysCheckbox.checked) {
+        newSettings.beforeDue.push(3 * 24 * 60 * 60 * 1000);
+    }
+    if (dueOneDayCheckbox.checked) {
+        newSettings.beforeDue.push(24 * 60 * 60 * 1000);
+    }
+    if (dueTwoHoursCheckbox.checked) {
+        newSettings.beforeDue.push(2 * 60 * 60 * 1000);
+    }
+    if (dueCustomCheckbox.checked) {
+        const hours = parseInt(dueCustomHours.value) || 12;
+        newSettings.beforeDue.push(hours * 60 * 60 * 1000);
+    }
+    
+    notificationSettings = newSettings;
+    localStorage.setItem('notificationSettings', JSON.stringify(notificationSettings));
+    
+    // 更新Service Worker的通知设置
+    updateServiceWorkerSettings();
+    
+    // 强制立即检查通知
+    forceNotificationCheck();
+    
+    closeNotificationSettings();
+    
+    // 显示保存成功提示
+    if (Notification.permission === 'granted') {
+        new Notification('设置已保存', {
+            body: '通知设置已成功保存',
+            icon: '/favicon.ico'
+        });
+    }
+}
+
+// 加载通知设置
+function loadNotificationSettings() {
+    const saved = localStorage.getItem('notificationSettings');
+    if (saved) {
+        try {
+            notificationSettings = JSON.parse(saved);
+        } catch (error) {
+            console.error('加载通知设置失败:', error);
+        }
+    }
+    
+    // 同步设置到Service Worker
+    updateServiceWorkerSettings();
+}
+
+// 开始通知检查
+function startNotificationCheck() {
+    if (notificationCheckInterval) {
+        clearInterval(notificationCheckInterval);
+    }
+    console.log('启动通知检查，每分钟检查一次');
+    // 每分钟检查一次
+    notificationCheckInterval = setInterval(checkNotifications, 60000);
+    // 立即检查一次
+    checkNotifications();
+}
+
+// 检查并发送通知
+function checkNotifications() {
+    if (Notification.permission !== 'granted') {
+        console.log('通知权限未授权，跳过检查');
+        return;
+    }
+    
+    const now = new Date();
+    const sentNotifications = JSON.parse(localStorage.getItem('sentNotifications') || '[]');
+    
+    console.log(`开始检查通知，当前时间: ${now.toLocaleString()}, 任务数量: ${tasks.length}`);
+    
+    // 记录最后检查时间
+    localStorage.setItem('lastNotificationCheck', now.toISOString());
+    
+    tasks.forEach(task => {
+        if (task.completed) return;
+        
+        const notifications = getNotificationsForTask(task, now);
+        console.log(`任务 "${task.title}" 生成 ${notifications.length} 个通知`);
+        
+        notifications.forEach(notification => {
+            if (shouldSendNotification(notification, now, sentNotifications)) {
+                console.log(`发送通知: ${notification.message}`);
+                sendNotification(notification);
+                sentNotifications.push(notification.id);
+            }
+        });
+    });
+    
+    // 清理过期的已发送通知记录（保留7天）
+    const sevenDaysAgo = now.getTime() - (7 * 24 * 60 * 60 * 1000);
+    const cleanedNotifications = sentNotifications.filter(id => {
+        const timestamp = parseInt(id.split('-').pop());
+        return timestamp > sevenDaysAgo;
+    });
+    
+    localStorage.setItem('sentNotifications', JSON.stringify(cleanedNotifications));
+}
+
+// 为任务生成通知
+function getNotificationsForTask(task, now) {
+    const notifications = [];
+    
+    // 开始时间通知
+    if (task.startDate) {
+        const startDate = new Date(task.startDate);
+        notificationSettings.beforeStart.forEach(beforeTime => {
+            const notificationTime = new Date(startDate.getTime() - beforeTime);
+            notifications.push({
+                id: `${task.id}-start-${beforeTime}-${notificationTime.getTime()}`,
+                taskId: task.id,
+                taskTitle: task.title,
+                type: 'start',
+                time: notificationTime,
+                message: `任务即将开始: ${task.title}`,
+                beforeTime: beforeTime
+            });
+        });
+    }
+    
+    // 截止时间通知
+    if (task.dueDate) {
+        const dueDate = new Date(task.dueDate);
+        notificationSettings.beforeDue.forEach(beforeTime => {
+            const notificationTime = new Date(dueDate.getTime() - beforeTime);
+            notifications.push({
+                id: `${task.id}-due-${beforeTime}-${notificationTime.getTime()}`,
+                taskId: task.id,
+                taskTitle: task.title,
+                type: 'due',
+                time: notificationTime,
+                message: `任务即将到期: ${task.title}`,
+                beforeTime: beforeTime
+            });
+        });
+    }
+    
+    return notifications;
+}
+
+// 检查是否应该发送通知
+function shouldSendNotification(notification, now, sentNotifications) {
+    // 检查是否已发送
+    if (sentNotifications.includes(notification.id)) {
+        return false;
+    }
+    
+    // 检查时间是否到达（允许5分钟误差）
+    const timeDiff = notification.time.getTime() - now.getTime();
+    return timeDiff <= 5 * 60 * 1000 && timeDiff >= -5 * 60 * 1000;
+}
+
+// 发送通知
+function sendNotification(notification) {
+    if (Notification.permission !== 'granted') {
+        return;
+    }
+    
+    const options = {
+        body: notification.message,
+        icon: '/favicon.ico',
+        badge: '/favicon.ico',
+        tag: notification.id,
+        requireInteraction: true,
+        data: {
+            taskId: notification.taskId,
+            type: notification.type
+        }
+    };
+    
+    const notif = new Notification(`待办提醒 - ${notification.taskTitle}`, options);
+    
+    // 点击通知时聚焦到应用
+    notif.onclick = function() {
+        window.focus();
+        this.close();
+    };
+    
+    // 5秒后自动关闭
+    setTimeout(() => {
+        notif.close();
+    }, 5000);
+}
+
+// 发送测试通知
+function sendTestNotification() {
+    if (Notification.permission !== 'granted') {
+        alert('通知权限未授予，无法发送测试通知');
+        return;
+    }
+    
+    const options = {
+        body: '这是一个测试通知，用于验证通知功能是否正常工作。',
+        icon: '/favicon.ico',
+        badge: '/favicon.ico',
+        tag: 'test-notification',
+        requireInteraction: true,
+        data: {
+            type: 'test'
+        }
+    };
+    
+    const notif = new Notification('待办事项 - 测试通知', options);
+    
+    // 点击通知时聚焦到应用
+    notif.onclick = function() {
+        window.focus();
+        this.close();
+    };
+    
+    // 5秒后自动关闭
+    setTimeout(() => {
+        notif.close();
+    }, 5000);
+    
+    console.log('测试通知已发送');
+}
+
+// 处理来自Service Worker的消息
+function handleServiceWorkerMessage(event) {
+    if (event.data && event.data.type === 'NOTIFICATION_CLICKED') {
+        // 处理通知点击
+        const taskId = event.data.taskId;
+        console.log('通知被点击，任务ID:', taskId);
+        
+        // 查找并高亮显示任务
+        const taskElement = document.querySelector(`[data-id="${taskId}"]`);
+        if (taskElement) {
+            taskElement.scrollIntoView({ behavior: 'smooth' });
+            taskElement.classList.add('highlighted');
+            setTimeout(() => taskElement.classList.remove('highlighted'), 3000);
+            
+            // 如果任务不在当前筛选视图中，切换到显示该任务的视图
+            const task = tasks.find(t => t.id == taskId);
+            if (task) {
+                if (task.completed && currentFilter !== 'completed' && currentFilter !== 'all') {
+                    setFilter('completed');
+                } else if (!task.completed && currentFilter === 'completed') {
+                    setFilter('active');
+                }
+                
+                // 打开任务详情
+                setTimeout(() => openTaskDetail(taskId), 500);
+            }
+        }
+    } else if (event.data && event.data.type === 'REQUEST_TASKS') {
+        // Service Worker请求当前任务数据
+        sendTasksToServiceWorker();
+    }
+}
+
+// 设置筛选器
+function setFilter(filter) {
+    currentFilter = filter;
+    
+    // 更新按钮状态
+    filterBtns.forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.filter === filter) {
+            btn.classList.add('active');
+        }
+    });
+    
+    renderTasks();
+    updateRemainingCount();
+}
+
+// 发送当前任务到Service Worker
+function sendTasksToServiceWorker() {
+    if (serviceWorkerRegistration && serviceWorkerRegistration.active) {
+        serviceWorkerRegistration.active.postMessage({
+            type: 'TASKS_RESPONSE',
+            tasks: tasks
+        });
+    }
+}
+
+// 更新Service Worker的任务数据
+function updateServiceWorkerTasks() {
+    if (serviceWorkerRegistration && serviceWorkerRegistration.active) {
+        serviceWorkerRegistration.active.postMessage({
+            type: 'UPDATE_TASKS',
+            tasks: tasks
+        });
+    }
+}
+
+// 更新Service Worker的通知设置
+function updateServiceWorkerSettings() {
+    if (serviceWorkerRegistration && serviceWorkerRegistration.active) {
+        serviceWorkerRegistration.active.postMessage({
+            type: 'UPDATE_NOTIFICATION_SETTINGS',
+            settings: notificationSettings
+        });
+    }
+}
+
+// 强制刷新Service Worker的数据
+function refreshServiceWorkerData() {
+    updateServiceWorkerTasks();
+    updateServiceWorkerSettings();
+}
+
+// 强制立即检查通知
+function forceNotificationCheck() {
+    if (serviceWorkerRegistration && serviceWorkerRegistration.active) {
+        serviceWorkerRegistration.active.postMessage({
+            type: 'CHECK_NOTIFICATIONS_NOW'
+        });
+    }
+}
+
+
+
+
+
+
+
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    initApp();
+    initNotifications();
+});
