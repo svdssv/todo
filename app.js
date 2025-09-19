@@ -77,6 +77,10 @@ let isDarkTheme = localStorage.getItem('darkTheme') === 'true';
 // 头部隐藏状态
 let isHeaderHidden = localStorage.getItem('headerHidden') === 'true';
 
+// PWA安装相关
+let deferredPrompt = null;
+let installPromptShown = localStorage.getItem('installPromptShown') === 'true';
+
 // 切换主题
 function toggleTheme() {
     isDarkTheme = !isDarkTheme;
@@ -1395,4 +1399,453 @@ function forceNotificationCheck() {
 document.addEventListener('DOMContentLoaded', () => {
     initApp();
     initNotifications();
+    initPWAInstall();
 });
+
+// PWA安装功能
+function initPWAInstall() {
+    // 监听beforeinstallprompt事件
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        
+        // 如果用户之前没有看过安装提示，则显示
+        if (!installPromptShown) {
+            showInstallPrompt();
+        }
+    });
+    
+    // 监听appinstalled事件
+    window.addEventListener('appinstalled', () => {
+        console.log('PWA已安装');
+        hideInstallPrompt();
+        localStorage.setItem('installPromptShown', 'true');
+        deferredPrompt = null;
+    });
+}
+
+function showInstallPrompt() {
+    // 创建安装提示横幅
+    const installBanner = document.createElement('div');
+    installBanner.id = 'install-banner';
+    installBanner.innerHTML = `
+        <div class="install-banner-content">
+            <div class="install-banner-text">
+                <i class="fas fa-mobile-alt"></i>
+                <span>将此应用添加到主屏幕，获得更好的使用体验！</span>
+            </div>
+            <div class="install-banner-actions">
+                <button id="install-app-btn" class="install-btn">
+                    <i class="fas fa-download"></i> 安装
+                </button>
+                <button id="dismiss-install-btn" class="dismiss-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    
+    // 添加样式
+    const style = document.createElement('style');
+    style.textContent = `
+        #install-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 12px 16px;
+            z-index: 10000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        #install-banner.show {
+            transform: translateY(0);
+        }
+        
+        .install-banner-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+            gap: 16px;
+        }
+        
+        .install-banner-text {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+        
+        .install-banner-text i {
+            font-size: 1.2rem;
+        }
+        
+        .install-banner-text span {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .install-banner-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .install-btn, .dismiss-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .install-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .install-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .dismiss-btn {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.8);
+            padding: 8px;
+            min-width: auto;
+        }
+        
+        .dismiss-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .install-banner-content {
+                flex-direction: column;
+                gap: 12px;
+                text-align: center;
+            }
+            
+            .install-banner-text span {
+                font-size: 0.85rem;
+            }
+            
+            .install-banner-actions {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            #install-banner {
+                padding: 10px 12px;
+            }
+            
+            .install-banner-text span {
+                font-size: 0.8rem;
+            }
+            
+            .install-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+        }
+    `;
+    
+    document.head.appendChild(style);
+    document.body.appendChild(installBanner);
+    
+    // 显示动画
+    setTimeout(() => {
+        installBanner.classList.add('show');
+    }, 100);
+    
+    // 绑定事件
+    document.getElementById('install-app-btn').addEventListener('click', installApp);
+    document.getElementById('dismiss-install-btn').addEventListener('click', dismissInstallPrompt);
+    
+    // 5秒后自动隐藏（如果用户没有操作）
+    setTimeout(() => {
+        if (document.getElementById('install-banner')) {
+            dismissInstallPrompt();
+        }
+    }, 8000);
+}
+
+function hideInstallPrompt() {
+    const banner = document.getElementById('install-banner');
+    if (banner) {
+        banner.remove();
+    }
+}
+
+async function installApp() {
+    if (!deferredPrompt) {
+        // 如果没有安装提示，显示手动添加指导
+        showManualInstallGuide();
+        return;
+    }
+    
+    try {
+        // 显示安装提示
+        deferredPrompt.prompt();
+        
+        // 等待用户响应
+        const { outcome } = await deferredPrompt.userChoice;
+        
+        if (outcome === 'accepted') {
+            console.log('用户接受了安装提示');
+        } else {
+            console.log('用户拒绝了安装提示');
+        }
+        
+        // 清理
+        deferredPrompt = null;
+        hideInstallPrompt();
+        localStorage.setItem('installPromptShown', 'true');
+    } catch (error) {
+        console.error('安装过程中出错:', error);
+        showManualInstallGuide();
+    }
+}
+
+function dismissInstallPrompt() {
+    hideInstallPrompt();
+    localStorage.setItem('installPromptShown', 'true');
+}
+
+function showManualInstallGuide() {
+    // 创建手动安装指导模态框
+    const modal = document.createElement('div');
+    modal.id = 'manual-install-modal';
+    modal.innerHTML = `
+        <div class="manual-install-overlay">
+            <div class="manual-install-content">
+                <div class="manual-install-header">
+                    <h3><i class="fas fa-mobile-alt"></i> 添加到主屏幕</h3>
+                    <button class="close-manual-install">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="manual-install-body">
+                    <div class="install-step">
+                        <h4><i class="fab fa-chrome"></i> Chrome浏览器 (Android)</h4>
+                        <ol>
+                            <li>点击浏览器右上角的菜单按钮 (⋮)</li>
+                            <li>选择"添加到主屏幕"或"安装应用"</li>
+                            <li>确认安装，应用图标将出现在主屏幕上</li>
+                        </ol>
+                    </div>
+                    <div class="install-step">
+                        <h4><i class="fab fa-safari"></i> Safari浏览器 (iOS)</h4>
+                        <ol>
+                            <li>点击底部的分享按钮 <i class="fas fa-share"></i></li>
+                            <li>向下滚动找到"添加到主屏幕"</li>
+                            <li>点击"添加"，应用将添加到主屏幕</li>
+                        </ol>
+                    </div>
+                    <div class="install-step">
+                        <h4><i class="fas fa-desktop"></i> 桌面浏览器</h4>
+                        <ol>
+                            <li>在地址栏右侧查找安装图标 <i class="fas fa-plus"></i></li>
+                            <li>点击安装图标并确认</li>
+                            <li>或使用浏览器菜单中的"安装应用"选项</li>
+                        </ol>
+                    </div>
+                    <div class="install-benefits">
+                        <h4><i class="fas fa-star"></i> 安装后的优势</h4>
+                        <ul>
+                            <li>✓ 快速启动，无需打开浏览器</li>
+                            <li>✓ 全屏体验，更像原生应用</li>
+                            <li>✓ 离线访问，数据本地保存</li>
+                            <li>✓ 更好的通知支持</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="manual-install-footer">
+                    <button class="close-manual-install-btn">我知道了</button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // 添加样式
+    const style = document.createElement('style');
+    style.textContent = `
+        #manual-install-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 10001;
+        }
+        
+        .manual-install-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .manual-install-content {
+            background: var(--container-bg, #ffffff);
+            border-radius: 12px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            color: var(--text-color, #333);
+        }
+        
+        .manual-install-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--border-color, #e0e0e0);
+        }
+        
+        .manual-install-header h3 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-color, #333);
+        }
+        
+        .close-manual-install {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-color, #666);
+            padding: 4px;
+            border-radius: 4px;
+        }
+        
+        .close-manual-install:hover {
+            background: var(--hover-bg, #f0f0f0);
+        }
+        
+        .manual-install-body {
+            padding: 20px 24px;
+        }
+        
+        .install-step {
+            margin-bottom: 24px;
+        }
+        
+        .install-step h4 {
+            margin: 0 0 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary-color, #007bff);
+        }
+        
+        .install-step ol, .install-step ul {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+        
+        .install-step li {
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+        
+        .install-benefits {
+            background: var(--task-item-bg, #f8f9fa);
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .install-benefits h4 {
+            margin: 0 0 12px 0;
+            color: var(--success-color, #28a745);
+        }
+        
+        .install-benefits ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .install-benefits li {
+            margin-bottom: 8px;
+            color: var(--text-color, #333);
+        }
+        
+        .manual-install-footer {
+            padding: 16px 24px 20px;
+            border-top: 1px solid var(--border-color, #e0e0e0);
+            text-align: center;
+        }
+        
+        .close-manual-install-btn {
+            background: var(--btn-primary-bg, #007bff);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .close-manual-install-btn:hover {
+            background: var(--btn-primary-hover, #0056b3);
+        }
+        
+        @media (max-width: 768px) {
+            .manual-install-content {
+                margin: 10px;
+                max-height: 95vh;
+            }
+            
+            .manual-install-header,
+            .manual-install-body,
+            .manual-install-footer {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+        }
+    `;
+    
+    document.head.appendChild(style);
+    document.body.appendChild(modal);
+    
+    // 绑定关闭事件
+    const closeButtons = modal.querySelectorAll('.close-manual-install, .close-manual-install-btn');
+    closeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            modal.remove();
+        });
+    });
+    
+    // 点击遮罩关闭
+    modal.querySelector('.manual-install-overlay').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) {
+            modal.remove();
+        }
+    });
+}
