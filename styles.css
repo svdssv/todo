@@ -1069,30 +1069,48 @@ header, .add-task, .filters {
     position: fixed;
     bottom: 20px;
     right: 20px;
-    width: 60px;
-    height: 60px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border: none;
-    color: white;
-    font-size: 24px;
+    background: var(--btn-primary-bg);
+    border: 2px solid var(--border-color);
+    color: var(--btn-primary-color);
+    font-size: 20px;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 1000;
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: center;
+    opacity: 1;
+    visibility: visible;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .notification-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    background: var(--hover-bg);
+    border-color: var(--btn-primary-bg);
 }
 
 .notification-btn:active {
-    transform: translateY(-1px);
+    transform: translateY(-1px) scale(1.02);
+    transition: all 0.1s ease;
+}
+
+/* 暗色主题下的通知按钮 */
+body.dark-theme .notification-btn {
+    background: var(--btn-primary-bg);
+    border-color: var(--btn-primary-bg);
+    box-shadow: 0 4px 12px rgba(10, 132, 255, 0.3);
+}
+
+body.dark-theme .notification-btn:hover {
+    background: #0a84ff;
+    box-shadow: 0 8px 25px rgba(10, 132, 255, 0.4);
 }
 
 /* 通知设置模态框样式 */
@@ -1215,18 +1233,29 @@ header, .add-task, .filters {
 }
 
 /* 响应式设计 */
+@media (max-width: 1024px) {
+    .notification-btn {
+        width: 52px;
+        height: 52px;
+        font-size: 18px;
+        bottom: 18px;
+        right: 18px;
+    }
+}
+
 @media (max-width: 768px) {
     .notification-btn {
-        width: 50px;
-        height: 50px;
-        font-size: 20px;
-        bottom: 15px;
-        right: 15px;
+        width: 48px;
+        height: 48px;
+        font-size: 16px;
+        bottom: 16px;
+        right: 16px;
     }
     
     .notification-settings-content {
         max-width: 95vw;
         margin: 10px;
+        padding: 20px;
     }
     
     .timing-group {
@@ -1236,5 +1265,69 @@ header, .add-task, .filters {
     .timing-group label {
         font-size: 0.9rem;
         padding: 6px;
+    }
+}
+
+@media (max-width: 480px) {
+    .notification-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 14px;
+        bottom: 12px;
+        right: 12px;
+    }
+    
+    .notification-settings-content {
+        max-width: 98vw;
+        margin: 5px;
+        padding: 16px;
+    }
+    
+    .timing-group label {
+        font-size: 0.85rem;
+        padding: 4px;
+    }
+}
+
+@media (max-width: 360px) {
+    .notification-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 12px;
+        bottom: 10px;
+        right: 10px;
+    }
+    
+    .notification-settings-content {
+        padding: 12px;
+    }
+}
+
+/* 高分辨率屏幕适配 */
+@media (min-width: 1440px) {
+    .notification-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 22px;
+        bottom: 24px;
+        right: 24px;
+    }
+}
+
+/* 触摸设备优化 */
+@media (hover: none) and (pointer: coarse) {
+    .notification-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+    
+    .notification-btn:hover {
+        transform: none;
+        background: var(--btn-primary-bg);
+    }
+    
+    .notification-btn:active {
+        transform: scale(0.95);
+        transition: all 0.1s ease;
     }
 }

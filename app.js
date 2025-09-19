@@ -138,7 +138,8 @@ function applyHeaderState() {
 function initApp() {
     loadTasksFromLocalStorage();
     
-
+    // 确保通知按钮立即可见
+    initNotificationButton();
     
     renderTasks();
     updateRemainingCount();
@@ -151,6 +152,24 @@ function initApp() {
     setInterval(() => {
         updateServiceWorkerTasks();
     }, 30000); // 每30秒同步一次
+}
+
+// 初始化通知按钮
+function initNotificationButton() {
+    const notificationBtn = document.getElementById('notification-btn');
+    if (notificationBtn) {
+        // 确保按钮可见
+        notificationBtn.style.display = 'flex';
+        notificationBtn.style.opacity = '0';
+        notificationBtn.style.transform = 'translateY(20px) scale(0.8)';
+        
+        // 添加入场动画
+        setTimeout(() => {
+            notificationBtn.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+            notificationBtn.style.opacity = '1';
+            notificationBtn.style.transform = 'translateY(0) scale(1)';
+        }, 500);
+    }
 }
 
 // 从 localStorage 加载任务
